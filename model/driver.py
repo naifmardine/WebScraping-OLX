@@ -1,30 +1,48 @@
 from selenium import webdriver
 from selenium.webdriver.edge.service import Service
-from model.soup import SeleniumHandler
+from selenium.webdriver.common.by import By
+import os
+
 
 class Driver:
 
-    def __init__(self, path_driver) -> None:
-        self.path_driver = path_driver
+    def __init__(self, driver_path):
+
+        self.driver_path = driver_path
         self.driver = None
-    
+
     def start(self):
-        ser = Service(self.path_driver)
-        op = webdriver.EdgeOptions()
-        driver = webdriver.Edge(service=ser, options=op)
-        self.driver = driver
-        self.selenium_handler = SeleniumHandler(self.driver)
 
-        return driver
-    
-    def enter_page(self, url_page):
-        self.driver.get(url_page)
+        if not os.path.exists(self.driver_path):
+            raise Exception("Driver não encontrado")
 
-    def get_elements(self, tag, attr = '', attr_value = ''):
-        return self.selenium_handler.find_element(element=self.driver, tag=tag, attr=attr, attr_value=attr_value)
-    
-    def find_text_in_element(self, element, tag, attr = '', attr_value = '', all_elements=False):
-        return self.selenium_handler.find_element(element=element, tag=tag, attr=attr, attr_value=attr_value, all_elements=all_elements).text
+        options = webdriver.EdgeOptions()
 
-    def click_element(self, element):
-        element.click()
+        options.add_argument("--disable-blink-features=AutomationControlled")
+
+        service = Service(self.driver_path)
+
+        self.driver = webdriver.Edge(service=service, options=options)
+
+    def enter_page(self, url):
+
+        self.driver.get(url)
+
+    def get_element_by_xpath(self, xpath):
+
+        try:
+            return self.driver.find_element(By.XPATH, xpath)
+        except:
+            return None
+
+    def get_elements_by_xpath(self, xpath):
+
+        try:
+            return self.driver.find_elements(By.XPATH, xpath)
+        except:
+            return []
+
+    def quit(self):
+
+        if self.driver:
+            self.driver.quit()
